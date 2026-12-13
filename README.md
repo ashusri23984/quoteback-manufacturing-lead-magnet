@@ -4,16 +4,16 @@ A responsive, interactive lead-generation landing page for small and medium manu
 
 ## Files
 - `index.html` — interactive quotation recovery landing page.
-- `Lost_Quotation_Recovery_Kit_Manufacturers.pdf` — downloadable 3-page lead magnet.
+- The downloadable 3-page lead magnet PDF is currently hosted on the original Vercel deployment and linked from the landing page.
 
 ## Run locally
-Keep both files in the same folder and open `index.html` in a modern browser.
+Open `index.html` in a modern browser. The PDF download link uses the hosted PDF URL, so it requires internet access.
 
 ## Included interactions
 - Illustrative quotation value-at-risk calculator.
 - WhatsApp quotation follow-up message generator.
 - Sample quotation tracker with status filters and add-quotation form.
-- Downloadable PDF toolkit.
+- Download link for the PDF toolkit.
 - Audit request form UI.
 
 ## Important configuration
@@ -22,4 +22,4 @@ The lead form is intentionally in demo mode. It does not transmit or store visit
 The sample tracker stores data only in the current browser session; it is not a shared CRM/database. The calculator is an estimate based on visitor-entered assumptions and does not represent confirmed lost sales or guaranteed recoveries.
 
 ## Deploy
-Connect this repository to the Vercel project. Production deployments should use the `main` branch. Vercel will deploy the static site and PDF from the repository root.
+This repository is linked to the Vercel project `quoteback-manufacturing-lead-magnet-git`. Push changes to `main` to trigger a production deployment.
