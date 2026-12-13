@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical quotation follow-up toolkit for small and medium manufacturers. Estimate quote value at risk, create follow-up messages and organise your quotation pipeline.">
+  <meta name="theme-color" content="#10231f">
+  <title>QuoteBack | Recover More Manufacturing Orders</title>
+  <style>
+    :root {
+      --ink: #14241f;
+      --muted: #65736c;
+      --paper: #f6f8f4;
+      --white: #ffffff;
+      --line: #e3e9e2;
+      --green: #c9f36a;
+      --green-deep: #356b42;
+      --dark: #10231f;
+      --dark-2: #19342d;
+      --orange: #e7a56a;
+      --shadow: 0 24px 70px rgba(20, 36, 31, .10);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(246,248,244,.88); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(227,233,226,.8); }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 850; letter-spacing: -.04em; font-size: 20px; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--green); background: var(--dark); font-size: 17px; font-weight: 900; }
+    .brand small { display: block; margin-top: -4px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; font-size: 8px; font-weight: 800; }
+    .nav-links { display: flex; align-items: center; gap: 28px; color: #56665e; font-size: 13px; font-weight: 700; }
+    .nav-links a:hover { color: var(--green-deep); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 999px; padding: 13px 20px; cursor: pointer; font-size: 13px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-dark { color: #fff; background: var(--dark); box-shadow: 0 9px 22px rgba(16,35,31,.15); }
+    .btn-dark:hover { background: #23483c; }
+    .btn-lime { color: var(--dark); background: var(--green); box-shadow: 0 10px 22px rgba(201,243,106,.19); }
+    .btn-lime:hover { background: #d8fb8e; }
+    .btn-outline { border: 1px solid rgba(255,255,255,.27); color: white; background: transparent; }
+    .btn-outline:hover { background: rgba(255,255,255,.08); }
+    .hero { position: relative; overflow: hidden; padding: 82px 0 78px; color: white; background: var(--dark); }
+    .hero::before { content: ""; position: absolute; width: 620px; height: 620px; right: -180px; top: -280px; border-radius: 50%; background: radial-gradient(circle, rgba(201,243,106,.16), transparent 67%); pointer-events: none; }
+    .hero::after { content: ""; position: absolute; width: 420px; height: 420px; left: -260px; bottom: -320px; border-radius: 50%; border: 1px solid rgba(201,243,106,.12); box-shadow: 0 0 0 60px rgba(201,243,106,.025), 0 0 0 120px rgba(201,243,106,.02); pointer-events: none; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 56px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-size: 10px; letter-spacing: .16em; font-weight: 900; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+    h1 { max-width: 650px; margin: 20px 0 20px; font-size: clamp(42px, 5.4vw, 68px); line-height: 1.02; letter-spacing: -.065em; }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy { max-width: 570px; color: #bdcbc4; font-size: 16px; line-height: 1.75; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 29px; }
+    .micro-proof { display: flex; align-items: center; gap: 11px; margin-top: 27px; color: #9eafa6; font-size: 11px; }
+    .proof-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px rgba(201,243,106,.11); }
+    .dashboard { position: relative; max-width: 500px; margin-left: auto; padding: 20px; border: 1px solid rgba(255,255,255,.13); border-radius: 25px; background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.045)); box-shadow: 0 35px 90px rgba(0,0,0,.27); transform: rotate(1.3deg); }
+    .dash-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 17px; }
+    .dash-title { font-size: 12px; font-weight: 850; }
+    .live-pill { display: inline-flex; gap: 6px; align-items: center; color: var(--green); border: 1px solid rgba(201,243,106,.25); border-radius: 99px; padding: 5px 8px; font-size: 9px; font-weight: 800; }
+    .live-pill i { width: 5px; height: 5px; background: var(--green); border-radius: 50%; }
+    .dash-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; }
+    .dash-stat { padding: 13px 11px; border-radius: 13px; background: rgba(5,19,15,.37); }
+    .dash-stat span { display: block; color: #a6b7ae; font-size: 9px; }
+    .dash-stat strong { display: block; margin-top: 5px; font-size: 22px; letter-spacing: -.04em; }
+    .dash-stat strong.lime { color: var(--green); }
+    .dash-table { margin-top: 13px; padding: 15px; border-radius: 15px; background: #f9fbf7; color: var(--ink); }
+    .dash-table-head { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 10px; font-weight: 850; }
+    .dash-table-head span:last-child { color: #829087; font-weight: 650; }
+    .quote-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e9eee7; font-size: 10px; }
+    .quote-row strong { display: block; font-size: 10px; }
+    .quote-row small { display: block; color: #819087; font-size: 9px; }
+    .quote-value { color: #33463c; font-weight: 800; white-space: nowrap; }
+    .tag { display: inline-flex; padding: 4px 7px; border-radius: 99px; font-size: 8px; font-weight: 850; white-space: nowrap; }
+    .tag-warn { color: #98602c; background: #fff0df; }
+    .tag-ok { color: #397348; background: #e5f5e1; }
+    .floating-note { position: absolute; right: -17px; bottom: -23px; display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 14px; color: var(--ink); background: var(--green); box-shadow: 0 15px 35px rgba(0,0,0,.23); font-size: 10px; font-weight: 850; transform: rotate(-3deg); }
+    .floating-note b { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; background: rgba(16,35,31,.1); font-size: 14px; }
+    .trust-strip { border-bottom: 1px solid var(--line); background: #fff; }
+    .trust-inner { display: flex; justify-content: space-between; align-items: center; gap: 22px; min-height: 78px; color: #738078; font-size: 11px; font-weight: 700; }
+    .trust-inner strong { color: var(--ink); font-size: 11px; }
+    .trust-item { display: flex; align-items: center; gap: 9px; }
+    .trust-icon { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid var(--line); border-radius: 9px; color: var(--green-deep); background: #fbfdf9; }
+    section { padding: 88px 0; }
+    .section-head { max-width: 650px; margin-bottom: 34px; }
+    .kicker { color: var(--green-deep); text-transform: uppercase; letter-spacing: .16em; font-size: 10px; font-weight: 900; }
+    h2 { margin: 12px 0 13px; font-size: clamp(30px, 3.7vw, 45px); line-height: 1.08; letter-spacing: -.055em; }
+    .section-sub { color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .pain-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
+    .pain-card { padding: 23px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .pain-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; color: #315d40; background: #edf7e7; font-size: 18px; }
+    .pain-card h3 { margin: 16px 0 6px; font-size: 15px; letter-spacing: -.02em; }
+    .pain-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .calculator-section { color: #fff; background: #edf2eb; }
+    .calculator-shell { overflow: hidden; display: grid; grid-template-columns: 1fr .9fr; border-radius: 25px; background: var(--dark); box-shadow: var(--shadow); }
+    .calc-inputs { padding: 34px; }
+    .calc-inputs .kicker { color: var(--green); }
+    .calc-inputs h2 { max-width: 480px; margin-top: 10px; }
+    .calc-inputs .section-sub { color: #b4c2ba; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 27px; }
+    .field label { display: block; margin-bottom: 7px; color: #c0ccc5; font-size: 10px; font-weight: 800; }
+    .field input, .field select, .message-controls input, .message-controls select, .tracker-form input, .tracker-form select, .lead-form input, .lead-form select {
+      width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid #dfe7dd; border-radius: 10px; outline: none; color: var(--ink); background: #fff; font-size: 13px; transition: border .15s, box-shadow .15s;
+    }
+    .field input:focus, .message-controls input:focus, .message-controls select:focus, .tracker-form input:focus, .tracker-form select:focus, .lead-form input:focus, .lead-form select:focus { border-color: #84b84e; box-shadow: 0 0 0 3px rgba(201,243,106,.17); }
+    .range-wrap { margin-top: 19px; }
+    .range-head { display: flex; justify-content: space-between; color: #c0ccc5; font-size: 10px; font-weight: 800; }
+    input[type="range"] { width: 100%; margin: 12px 0 0; accent-color: var(--green); cursor: pointer; }
+    .calc-result { display: flex; flex-direction: column; justify-content: center; padding: 38px; color: var(--ink); background: var(--green); }
+    .result-label { color: #3d5a38; font-size: 10px; text-transform: uppercase; letter-spacing: .13em; font-weight: 900; }
+    .result-amount { margin: 8px 0 0; font-size: clamp(38px,4.6vw,56px); line-height: 1; letter-spacing: -.065em; font-weight: 900; }
+    .result-caption { margin-top: 10px; color: #405b39; font-size: 12px; line-height: 1.6; }
+    .result-divider { height: 1px; margin: 23px 0; background: rgba(16,35,31,.17); }
+    .result-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .result-mini span { display: block; color: #4e6547; font-size: 9px; font-weight: 800; }
+    .result-mini strong { display: block; margin-top: 4px; font-size: 21px; letter-spacing: -.04em; }
+    .disclaimer { margin-top: 18px; color: #5d704f; font-size: 9px; line-height: 1.6; }
+    .tool-section { background: #fff; }
+    .tool-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 22px; align-items: start; }
+    .tool-intro { padding: 16px 0; }
+    .tool-intro .section-sub { max-width: 420px; }
+    .mini-steps { display: grid; gap: 13px; margin-top: 24px; }
+    .mini-step { display: flex; align-items: flex-start; gap: 11px; color: #58675f; font-size: 11px; }
+    .step-num { flex: 0 0 25px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; color: #315d40; background: #edf7e7; font-size: 10px; font-weight: 900; }
+    .message-card { padding: 25px; border: 1px solid var(--line); border-radius: 21px; background: #fbfcfa; box-shadow: 0 12px 35px rgba(20,36,31,.05); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 19px; }
+    .card-head h3 { margin: 0; font-size: 16px; letter-spacing: -.03em; }
+    .card-chip { color: #4d7044; background: #eaf5e1; border-radius: 99px; padding: 5px 9px; font-size: 9px; font-weight: 850; white-space: nowrap; }
+    .message-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .message-controls label, .tracker-form label, .lead-form label { display: block; margin-bottom: 6px; color: #69776f; font-size: 10px; font-weight: 800; }
+    .message-output { min-height: 177px; margin-top: 16px; padding: 16px; border: 1px solid #dfe8dc; border-radius: 13px; color: #38483f; background: #fff; font-size: 12px; line-height: 1.8; white-space: pre-wrap; }
+    .message-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 13px; }
+    .subtle-note { color: #88958d; font-size: 9px; }
+    .tracker-section { background: #f6f8f4; }
+    .tracker-card { padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 12px 35px rgba(20,36,31,.045); }
+    .tracker-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 20px; }
+    .tracker-top h3 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.035em; }
+    .tracker-top p { margin: 0; color: var(--muted); font-size: 11px; }
+    .tracker-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-btn { padding: 7px 11px; border: 1px solid var(--line); border-radius: 99px; color: #637169; background: #fff; cursor: pointer; font-size: 9px; font-weight: 800; }
+    .filter-btn.active { color: #fff; border-color: var(--dark); background: var(--dark); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th { padding: 11px 10px; color: #8a968f; background: #f7f9f6; text-align: left; text-transform: uppercase; letter-spacing: .09em; font-size: 8px; }
+    td { padding: 13px 10px; border-bottom: 1px solid #edf0eb; color: #405047; font-size: 10px; }
+    td strong { display: block; color: var(--ink); font-size: 10px; }
+    td small { display: block; margin-top: 3px; color: #8a968f; font-size: 8px; }
+    .status-select { padding: 6px 8px; border: 1px solid #e3eae1; border-radius: 8px; color: #46584d; background: #fbfdf9; font-size: 9px; }
+    .tracker-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 10px; margin-top: 19px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .tracker-form input { padding: 10px 11px; font-size: 11px; }
+    .tracker-form .btn { padding: 11px 16px; font-size: 10px; }
+    .process-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 13px; counter-reset: steps; }
+    .process-card { position: relative; padding: 21px; border: 1px solid var(--line); border-radius: 17px; background: #fff; }
+    .process-card::before { counter-increment: steps; content: "0" counter(steps); display: block; margin-bottom: 20px; color: #8ab354; font-size: 11px; font-weight: 900; }
+    .process-card h3 { margin: 0 0 7px; font-size: 14px; letter-spacing: -.025em; }
+    .process-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .cta-band { padding: 0 0 86px; background: #f6f8f4; }
+    .cta-panel { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr .83fr; align-items: center; gap: 30px; padding: 42px; border-radius: 25px; color: #fff; background: var(--dark); }
+    .cta-panel::after { content: ""; position: absolute; width: 330px; height: 330px; top: -195px; right: 20%; border: 1px solid rgba(201,243,106,.2); border-radius: 50%; box-shadow: 0 0 0 38px rgba(201,243,106,.035), 0 0 0 76px rgba(201,243,106,.025); }
+    .cta-content { position: relative; z-index: 1; max-width: 650px; }
+    .cta-content .kicker { color: var(--green); }
+    .cta-content h2 { margin: 10px 0; font-size: clamp(27px,3.3vw,40px); }
+    .cta-content p { margin: 0; color: #b9c7bf; font-size: 12px; }
+    .cta-actions { position: relative; z-index: 1; display: grid; gap: 9px; min-width: 190px; }
+    .cta-actions small { color: #9aac9f; text-align: center; font-size: 9px; }
+    .lead-panel { position: relative; z-index: 2; padding: 21px; border-radius: 17px; color: var(--ink); background: #fff; box-shadow: 0 14px 32px rgba(0,0,0,.16); }
+    .lead-panel h3 { margin: 0 0 5px; font-size: 15px; letter-spacing: -.03em; }
+    .lead-panel p { margin: 0 0 14px; color: #718078; font-size: 10px; }
+    .lead-form { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .lead-form .full { grid-column: 1 / -1; }
+    .lead-form input { padding: 10px 11px; font-size: 11px; }
+    .lead-form .btn { grid-column: 1 / -1; width: 100%; margin-top: 2px; padding: 11px 14px; font-size: 11px; }
+    .lead-privacy { margin-top: 9px !important; margin-bottom: 0 !important; font-size: 8px !important; line-height: 1.5; }
+    footer { padding: 25px 0; border-top: 1px solid var(--line); background: #fff; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; color: #7d8981; font-size: 9px; }
+    .footer-brand { color: var(--ink); font-weight: 900; }
+    .toast { position: fixed; left: 50%; bottom: 22px; z-index: 60; max-width: calc(100% - 32px); padding: 12px 17px; border-radius: 99px; color: #fff; background: var(--dark); box-shadow: 0 12px 35px rgba(0,0,0,.2); font-size: 11px; font-weight: 700; opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: .22s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 45px; }
+      .dashboard { margin: 0 auto; width: min(100%, 530px); }
+      .hero { padding-top: 64px; }
+      .calculator-shell { grid-template-columns: 1fr; }
+      .calc-result { min-height: 270px; }
+      .tool-grid { grid-template-columns: 1fr; }
+      .process-grid { grid-template-columns: repeat(2,1fr); }
+      .cta-panel { grid-template-columns: 1fr; }
+      .cta-actions { display: flex; flex-wrap: wrap; align-items: center; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 28px, 1160px); }
+      .nav { min-height: 65px; }
+      .nav-links { display: none; }
+      .nav .btn { padding: 10px 13px; font-size: 10px; }
+      .hero { padding: 55px 0 64px; }
+      h1 { font-size: clamp(39px, 12vw, 53px); }
+      .hero-copy { font-size: 14px; }
+      .hero-actions { display: grid; grid-template-columns: 1fr; }
+      .hero-actions .btn { width: 100%; }
+      .dashboard { padding: 13px; transform: none; }
+      .dash-stats { gap: 6px; }
+      .dash-stat { padding: 10px 8px; }
+      .dash-stat strong { font-size: 18px; }
+      .quote-row { grid-template-columns: 1fr auto; }
+      .quote-row .tag { display: none; }
+      .floating-note { right: 4px; bottom: -22px; }
+      .trust-inner { justify-content: flex-start; flex-wrap: wrap; padding: 17px 0; gap: 12px 20px; }
+      .trust-inner > strong { width: 100%; }
+      section { padding: 66px 0; }
+      .pain-grid { grid-template-columns: 1fr; }
+      .calc-inputs, .calc-result { padding: 25px 21px; }
+      .field-grid { gap: 12px; }
+      .field input { padding: 11px 10px; }
+      .message-card, .tracker-card { padding: 18px; }
+      .message-controls { grid-template-columns: 1fr; }
+      .message-actions { align-items: flex-start; flex-direction: column; }
+      .tracker-top { flex-direction: column; }
+      .tracker-form { grid-template-columns: 1fr 1fr; }
+      .tracker-form .btn { width: 100%; }
+      .process-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .process-card { padding: 16px; }
+      .cta-band { padding-bottom: 64px; }
+      .cta-panel { padding: 28px 22px; }
+      .cta-actions { display: grid; }
+      .cta-actions .btn { width: 100%; }
+      .lead-form { grid-template-columns: 1fr; }
+      .lead-form .full, .lead-form .btn { grid-column: auto; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="QuoteBack home">
+        <span class="brand-mark">Q</span><span>QuoteBack<small>MANUFACTURING GROWTH KIT</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#calculator">Quote calculator</a>
+        <a href="#messages">Follow-up messages</a>
+        <a href="#tracker">Mini tracker</a>
+      </nav>
+      <a class="btn btn-dark" href="Lost_Quotation_Recovery_Kit_Manufacturers.pdf" download>Get the free kit <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">A practical toolkit for manufacturers</div>
+          <h1>Your next order may already be sitting in your <em>quotation inbox.</em></h1>
+          <p class="hero-copy">Quotes sent. Follow-ups forgotten. Orders quietly going elsewhere. Use this free toolkit to spot the gaps, restart conversations and build a simple follow-up habit—without buying another complicated system.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lime" href="Lost_Quotation_Recovery_Kit_Manufacturers.pdf" download>Download the free recovery kit <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-outline" href="#calculator">Estimate your quote value at risk <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="micro-proof"><span class="proof-dot"></span> Built for small and growing B2B manufacturing teams</div>
+        </div>
+        <div class="dashboard" aria-label="Illustrative quotation follow-up dashboard">
+          <div class="dash-head"><div class="dash-title">Quotation control room</div><div class="live-pill"><i></i> WORKFLOW PREVIEW</div></div>
+          <div class="dash-stats">
+            <div class="dash-stat"><span>Awaiting follow-up</span><strong class="lime">12</strong></div>
+            <div class="dash-stat"><span>Replies this week</span><strong>08</strong></div>
+            <div class="dash-stat"><span>Next action</span><strong>Today</strong></div>
+          </div>
+          <div class="dash-table">
+            <div class="dash-table-head"><span>Recent quotations</span><span>Sample data</span></div>
+            <div class="quote-row"><div><strong>Precision Components</strong><small>QT-1048 · CNC parts</small></div><div class="quote-value">₹2.4L</div><span class="tag tag-warn">Follow up</span></div>
+            <div class="quote-row"><div><strong>Northline Fabricators</strong><small>QT-1047 · Sheet metal</small></div><div class="quote-value">₹86K</div><span class="tag tag-ok">Replied</span></div>
+            <div class="quote-row"><div><strong>Vertex Engineering</strong><small>QT-1046 · Assembly</small></div><div class="quote-value">₹1.2L</div><span class="tag tag-warn">Due today</span></div>
+          </div>
+          <div class="floating-note"><b>↗</b> One clear next action for every quote</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip">
+      <div class="wrap trust-inner">
+        <strong>A simple system to help your team:</strong>
+        <div class="trust-item"><span class="trust-icon">✓</span> Track every quotation</div>
+        <div class="trust-item"><span class="trust-icon">↗</span> Follow up consistently</div>
+        <div class="trust-item"><span class="trust-icon">◎</span> Prioritise hot leads</div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">The follow-up gap</div>
+          <h2>A quotation sent is not an order won.</h2>
+          <p class="section-sub">In a busy factory, sales follow-up can slip between production calls, purchase requests and dispatch issues. A few simple process gaps can leave good opportunities unattended.</p>
+        </div>
+        <div class="pain-grid">
+          <article class="pain-card"><div class="pain-icon">⌁</div><h3>Quotes disappear into inboxes</h3><p>Enquiries arrive through email, calls and WhatsApp, but there is no single place showing what needs attention next.</p></article>
+          <article class="pain-card"><div class="pain-icon">◷</div><h3>Follow-ups depend on memory</h3><p>Salespeople intend to call back, then the next urgent production issue takes over.</p></article>
+          <article class="pain-card"><div class="pain-icon">↗</div><h3>Owners cannot see the pipeline</h3><p>Without a simple status and next-action view, it is difficult to know which quotations are waiting, delayed or ready to close.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="calculator-section" id="calculator">
+      <div class="wrap">
+        <div class="calculator-shell">
+          <div class="calc-inputs">
+            <div class="kicker">Interactive quote calculator</div>
+            <h2>Put a number on the follow-up gap.</h2>
+            <p class="section-sub">Use your own monthly numbers to estimate the quotation value that may be sitting without a timely follow-up.</p>
+            <div class="field-grid">
+              <div class="field"><label for="quotes">Quotations sent per month</label><input id="quotes" type="number" min="1" max="10000" value="40" inputmode="numeric"></div>
+              <div class="field"><label for="average">Average quotation value (₹)</label><input id="average" type="number" min="1" max="100000000" value="75000" inputmode="numeric"></div>
+            </div>
+            <div class="range-wrap">
+              <div class="range-head"><label for="gap">Estimated share not followed up on time</label><strong id="gapLabel">25%</strong></div>
+              <input id="gap" type="range" min="0" max="100" step="1" value="25">
+            </div>
+            <div class="range-wrap">
+              <div class="range-head"><label for="conversion">Illustrative share of at-risk quotes that may convert after follow-up</label><strong id="conversionLabel">10%</strong></div>
+              <input id="conversion" type="range" min="0" max="50" step="1" value="10">
+            </div>
+          </div>
+          <div class="calc-result" aria-live="polite">
+            <div class="result-label">Monthly quotation value exposed to a follow-up gap</div>
+            <div class="result-amount" id="atRisk">₹7,50,000</div>
+            <div class="result-caption">Estimated value of quotations that may not be getting a timely follow-up—not confirmed lost sales.</div>
+            <div class="result-divider"></div>
+            <div class="result-mini">
+              <div><span>Quotes needing attention</span><strong id="missedCount">10</strong></div>
+              <div><span>Illustrative converted value</span><strong id="scenarioValue">₹75,000</strong></div>
+            </div>
+            <p class="disclaimer">This is a planning estimate based entirely on the figures and assumptions you enter. Actual outcomes depend on lead quality, pricing, capacity, customer needs and follow-up execution. It is not a revenue forecast or guarantee.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section" id="messages">
+      <div class="wrap tool-grid">
+        <div class="tool-intro">
+          <div class="kicker">Copy-ready follow-up assistant</div>
+          <h2>Follow up professionally. Without sounding pushy.</h2>
+          <p class="section-sub">Choose the situation, add a few details and generate a message your team can adapt and send over WhatsApp or email.</p>
+          <div class="mini-steps">
+            <div class="mini-step"><span class="step-num">1</span><span>Personalise the customer and quotation details.</span></div>
+            <div class="mini-step"><span class="step-num">2</span><span>Choose the right moment or customer response.</span></div>
+            <div class="mini-step"><span class="step-num">3</span><span>Copy, review and send from your business account.</span></div>
+          </div>
+        </div>
+        <div class="message-card">
+          <div class="card-head"><h3>Quotation follow-up message builder</h3><span class="card-chip">FREE TOOL</span></div>
+          <div class="message-controls">
+            <div><label for="customer">Customer name</label><input id="customer" value="Mr. Sharma" placeholder="e.g. Mr. Sharma"></div>
+            <div><label for="quoteRef">Quotation reference</label><input id="quoteRef" value="QT-1048" placeholder="e.g. QT-1048"></div>
+            <div><label for="product">Product / service</label><input id="product" value="CNC machined components" placeholder="e.g. CNC components"></div>
+            <div><label for="scenario">Follow-up situation</label><select id="scenario"><option value="day1">First follow-up · 1–2 days</option><option value="day3">Second follow-up · 3–5 days</option><option value="day7">Final courteous check-in · 7+ days</option><option value="price">Customer says price is high</option><option value="hold">Project is on hold</option></select></div>
+          </div>
+          <div class="message-output" id="messageOutput" aria-live="polite"></div>
+          <div class="message-actions"><span class="subtle-note">Review details and tone before sending.</span><button class="btn btn-dark" id="copyMessage" type="button">Copy message <span aria-hidden="true">▣</span></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tracker-section" id="tracker">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">A lightweight quotation tracker</div>
+          <h2>Give every quotation a next action.</h2>
+          <p class="section-sub">Try the sample tracker. Change a status, filter the list or add a sample quotation. The demo is saved only in this browser during your visit.</p>
+        </div>
+        <div class="tracker-card">
+          <div class="tracker-top">
+            <div><h3>Your quotation follow-up board</h3><p id="trackerSummary">3 sample quotations · Try changing a status</p></div>
+            <div class="tracker-filters" role="group" aria-label="Filter quotations">
+              <button class="filter-btn active" type="button" data-filter="all">All</button>
+              <button class="filter-btn" type="button" data-filter="due">Needs follow-up</button>
+              <button class="filter-btn" type="button" data-filter="replied">Replied</button>
+              <button class="filter-btn" type="button" data-filter="won">Won</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Customer / quotation</th><th>Value</th><th>Next follow-up</th><th>Status</th></tr></thead>
+              <tbody id="trackerRows"></tbody>
+            </table>
+          </div>
+          <form class="tracker-form" id="addQuoteForm">
+            <div><label for="newCustomer">Customer</label><input id="newCustomer" required placeholder="Company name"></div>
+            <div><label for="newValue">Quote value (₹)</label><input id="newValue" type="number" min="1" required placeholder="e.g. 50000"></div>
+            <div><label for="newDate">Next follow-up</label><input id="newDate" type="date" required></div>
+            <button class="btn btn-dark" type="submit">+ Add quote</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Make it a repeatable habit</div>
+          <h2>A 15-minute quotation recovery routine.</h2>
+          <p class="section-sub">A simple daily rhythm helps make sure no quotation is left without an owner or a next step.</p>
+        </div>
+        <div class="process-grid">
+          <article class="process-card"><h3>Review the due list</h3><p>Start with quotations due today and those with no recorded next action.</p></article>
+          <article class="process-card"><h3>Prioritise the value</h3><p>Contact high-value, time-sensitive and recently engaged prospects first.</p></article>
+          <article class="process-card"><h3>Send a useful nudge</h3><p>Ask about fit, timeline or missing information. Make replying easy.</p></article>
+          <article class="process-card"><h3>Record the outcome</h3><p>Update the status, owner and next follow-up date before moving on.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta-band" id="get-kit">
+      <div class="wrap">
+        <div class="cta-panel">
+          <div class="cta-content">
+            <div class="kicker">Get the practical toolkit</div>
+            <h2>Turn “we should follow up” into a system your team can use.</h2>
+            <p>Download the free Lost Quotation Recovery Kit with the audit checklist, message templates, tracking sheet and an AI prompt to review pending quotations.</p>
+          </div>
+          <div class="lead-panel" id="lead-form">
+            <h3>Request a free quotation recovery audit</h3>
+            <p>Tell us a little about your business. We’ll prepare a starting point for your follow-up process.</p>
+            <form class="lead-form" id="leadCaptureForm">
+              <div><label for="leadName">Your name</label><input id="leadName" name="name" autocomplete="name" required placeholder="Full name"></div>
+              <div><label for="leadCompany">Company</label><input id="leadCompany" name="company" autocomplete="organization" required placeholder="Company name"></div>
+              <div class="full"><label for="leadEmail">Business email</label><input id="leadEmail" name="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+              <div class="full"><label for="leadPhone">WhatsApp number (optional)</label><input id="leadPhone" name="phone" type="tel" autocomplete="tel" placeholder="+91"></div>
+              <button class="btn btn-dark" type="submit">Request my free audit <span aria-hidden="true">↗</span></button>
+            </form>
+            <p class="lead-privacy">Your details should only be used to respond to this request. Connect a secure form endpoint and publish your privacy notice before collecting visitor information.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div><span class="footer-brand">QuoteBack</span> · A practical quotation follow-up toolkit</div>
+      <div>Illustrative calculator and sample records. Replace with your own business details before publishing.</div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // CUSTOMISE BEFORE PUBLISHING: replace the brand name/contact links here if needed.
+    const SITE_CONFIG = {
+      brandName: "QuoteBack",
+      // Optional: add your WhatsApp number with country code, digits only, e.g. "919876543210".
+      whatsappNumber: "",
+      // Optional: connect a form endpoint (CRM, automation webhook or form provider) to collect leads.
+      leadFormEndpoint: ""
+    };
+
+    const money = value => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number.isFinite(value) ? value : 0);
+    const number = value => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Number.isFinite(value) ? value : 0);
+
+    // Quote value estimator
+    const quotesInput = document.getElementById("quotes");
+    const averageInput = document.getElementById("average");
+    const gapInput = document.getElementById("gap");
+    const conversionInput = document.getElementById("conversion");
+    function updateCalculator() {
+      const quotes = Math.max(0, Number(quotesInput.value) || 0);
+      const average = Math.max(0, Number(averageInput.value) || 0);
+      const gap = Number(gapInput.value) / 100;
+      const conversion = Number(conversionInput.value) / 100;
+      const missed = quotes * gap;
+      const exposed = missed * average;
+      const scenario = exposed * conversion;
+      document.getElementById("gapLabel").textContent = `${gapInput.value}%`;
+      document.getElementById("conversionLabel").textContent = `${conversionInput.value}%`;
+      document.getElementById("atRisk").textContent = money(exposed);
+      document.getElementById("missedCount").textContent = number(missed);
+      document.getElementById("scenarioValue").textContent = money(scenario);
+    }
+    [quotesInput, averageInput, gapInput, conversionInput].forEach(el => el.addEventListener("input", updateCalculator));
+    updateCalculator();
+
+    // Follow-up message builder
+    const templates = {
+      day1: (n, q, p) => `Hello ${n},\n\nI hope you are doing well. I wanted to check whether you had a chance to review our quotation ${q} for ${p}.\n\nPlease let me know if you need any technical details, clarification or a revised scope from our side. Happy to help.\n\nRegards,\n[Your name]`,
+      day3: (n, q, p) => `Hello ${n},\n\nFollowing up on quotation ${q} for ${p}. I wanted to check whether it is aligned with your requirement and expected timeline.\n\nIs there anything we can clarify or adjust to help you take the next step?\n\nRegards,\n[Your name]`,
+      day7: (n, q, p) => `Hello ${n},\n\nJust a courteous final check-in regarding quotation ${q} for ${p}. Should we keep this requirement open, or has the requirement/timeline changed?\n\nA quick update would help us plan capacity accordingly. Thank you.\n\nRegards,\n[Your name]`,
+      price: (n, q, p) => `Hello ${n},\n\nThank you for the feedback on pricing for quotation ${q} covering ${p}. I understand cost is an important consideration.\n\nCould you share the target range or the main area you would like us to review? We can check the specifications, quantities, material options or delivery plan and see whether there is a practical adjustment without compromising the requirement.\n\nRegards,\n[Your name]`,
+      hold: (n, q, p) => `Hello ${n},\n\nThanks for the update. I understand the ${p} requirement linked to quotation ${q} is currently on hold.\n\nWould it be useful for me to reconnect closer to your revised decision date? Please share a suitable month or date, and I will plan a follow-up accordingly.\n\nRegards,\n[Your name]`
+    };
+    const customer = document.getElementById("customer");
+    const quoteRef = document.getElementById("quoteRef");
+    const product = document.getElementById("product");
+    const scenario = document.getElementById("scenario");
+    const output = document.getElementById("messageOutput");
+    function updateMessage() {
+      const name = customer.value.trim() || "there";
+      const ref = quoteRef.value.trim() || "[quotation reference]";
+      const item = product.value.trim() || "[product / service]";
+      output.textContent = templates[scenario.value](name, ref, item);
+    }
+    [customer, quoteRef, product, scenario].forEach(el => el.addEventListener("input", updateMessage));
+    scenario.addEventListener("change", updateMessage);
+    updateMessage();
+    document.getElementById("copyMessage").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(output.textContent);
+        showToast("Message copied. Review and personalise before sending.");
+      } catch (error) {
+        const range = document.createRange(); range.selectNodeContents(output);
+        const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+        showToast("Select the highlighted text and copy it.");
+      }
+    });
+
+    // Interactive sample quotation tracker (local to this browser session).
+    const quotes = [
+      { id: 1, name: "Precision Components", ref: "QT-1048 · CNC parts", value: 240000, date: "Today", status: "due" },
+      { id: 2, name: "Northline Fabricators", ref: "QT-1047 · Sheet metal", value: 86000, date: "Tomorrow", status: "replied" },
+      { id: 3, name: "Vertex Engineering", ref: "QT-1046 · Assembly", value: 120000, date: "Today", status: "due" }
+    ];
+    let activeFilter = "all";
+    const statusNames = { due: "Needs follow-up", replied: "Replied", won: "Won", lost: "Closed / lost" };
+    function renderTracker() {
+      const rows = document.getElementById("trackerRows");
+      const visible = quotes.filter(q => activeFilter === "all" || (activeFilter === "due" ? q.status === "due" : q.status === activeFilter));
+      rows.innerHTML = visible.length ? visible.map(q => `
+        <tr>
+          <td><strong>${escapeHtml(q.name)}</strong><small>${escapeHtml(q.ref)}</small></td>
+          <td>${money(q.value)}</td>
+          <td>${escapeHtml(q.date)}</td>
+          <td><label class="sr-only" for="status-${q.id}">Status for ${escapeHtml(q.name)}</label><select class="status-select" id="status-${q.id}" data-status-id="${q.id}">${Object.entries(statusNames).map(([key, label]) => `<option value="${key}" ${q.status === key ? "selected" : ""}>${label}</option>`).join("")}</select></td>
+        </tr>`).join("") : `<tr><td colspan="4">No quotations in this view. Try another filter or add a sample quote.</td></tr>`;
+      const dueCount = quotes.filter(q => q.status === "due").length;
+      document.getElementById("trackerSummary").textContent = `${quotes.length} quotations · ${dueCount} need follow-up · Sample data only`;
+      rows.querySelectorAll("[data-status-id]").forEach(select => select.addEventListener("change", event => {
+        const item = quotes.find(q => q.id === Number(event.target.dataset.statusId));
+        if (item) { item.status = event.target.value; renderTracker(); }
+      }));
+    }
+    document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === button));
+      renderTracker();
+    }));
+    document.getElementById("addQuoteForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("newCustomer").value.trim();
+      const value = Number(document.getElementById("newValue").value);
+      const dateValue = document.getElementById("newDate").value;
+      if (!name || !(value > 0) || !dateValue) return;
+      const date = new Date(`${dateValue}T00:00:00`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      quotes.unshift({ id: Math.max(0, ...quotes.map(q => q.id)) + 1, name, ref: "New sample quotation", value, date, status: "due" });
+      event.target.reset(); activeFilter = "all";
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+      renderTracker(); showToast("Sample quotation added to this demo tracker.");
+    });
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+    renderTracker();
+
+    document.getElementById("leadCaptureForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = Object.fromEntries(new FormData(form).entries());
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending request…";
+      try {
+        if (!SITE_CONFIG.leadFormEndpoint) {
+          showToast("Preview mode: form is not connected yet, so no details were sent.");
+          form.reset();
+          return;
+        }
+        const response = await fetch(SITE_CONFIG.leadFormEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data, source: "Lost Quotation Recovery Kit", submittedAt: new Date().toISOString() })
+        });
+        if (!response.ok) throw new Error("Form service returned an error");
+        showToast("Request received. Thank you — we’ll be in touch.");
+        form.reset();
+      } catch (error) {
+        showToast("The request could not be sent. Please try again or contact the business directly.");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Request my free audit <span aria-hidden="true">↗</span>';
+      }
+    });
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message; toast.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+  </script>
+</body>
+</html>
